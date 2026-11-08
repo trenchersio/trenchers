@@ -6,7 +6,7 @@ export type Section = Where;
 
 /** The strip above every header: the Trencher (home) first, then the five things you make it do, then Mint. */
 /** What each part is called in the strip: the product, not the verb. */
-const STRIP: Record<string, string> = { trade: "arena", think: "inference", talk: "playground", launch: "launch", borrow: "credit" };
+const STRIP: Record<string, string> = { trade: "arena", think: "inference", talk: "playground", launch: "launch", borrow: "credit", protect: "guard" };
 
 export function SectionSwitch({ on, wide = false, mintOn = false }: { on: Where; wide?: boolean; mintOn?: boolean }) {
   return (

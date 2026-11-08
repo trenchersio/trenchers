@@ -101,12 +101,12 @@ test("watch limits, sessions and the key-use check", async () => {
   assert.equal(g2.state(me).alerts[0].kind, "key-new-network");
 });
 
-test("Guard is hidden until GUARD_OPEN=1", async () => {
+test("Guard is live, and GUARD_OPEN=0 hides it", async () => {
   const g = new Guard({ pub: null, site: "", explorer: "", log: () => {}, owned: () => [], trusted: {}, secret: "s" });
+  assert.equal((await call(g, "/guard/status")).code, 200);
+  process.env.GUARD_OPEN = "0";
   assert.equal((await call(g, "/guard/status")).code, 404);
   assert.equal((await call(g, "/guard/scan", { method: "eth_sign", params: [] })).code, 404);
-  process.env.GUARD_OPEN = "1";
-  assert.equal((await call(g, "/guard/status")).code, 200);
   delete process.env.GUARD_OPEN;
 });
 

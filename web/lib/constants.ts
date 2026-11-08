@@ -61,6 +61,7 @@ export const ROUTES = {
   builder: PREVIEW ? "builder.html" : "/builder",
 
   credit: PREVIEW ? "credit.html" : "/credit",
+  protect: PREVIEW ? "protect.html" : "/protect",
   launcher: PREVIEW ? "launcher.html" : "/launcher",
   trenchies: PREVIEW ? "trenchies.html" : "/trenchies",
   trenchiesPlay: PREVIEW ? "trenchies.html" : "/trenchies/play",

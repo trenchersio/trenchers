@@ -319,8 +319,8 @@ export class Guard {
     return h.length > per;
   }
 
-  /** Guard stays hidden (every /guard/ route answers 404, no alerts, no chain reads) until GUARD_OPEN=1 in Railway. */
-  static open = () => clean(process.env.GUARD_OPEN) === "1";
+  /** Guard is live. GUARD_OPEN=0 in Railway hides it again (every /guard/ route answers 404, no alerts, no chain reads). */
+  static open = () => clean(process.env.GUARD_OPEN) !== "0";
 
   async handle(req: IncomingMessage, res: ServerResponse, path: string): Promise<boolean> {
     if (!path.startsWith("/guard/")) return false;

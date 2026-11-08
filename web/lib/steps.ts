@@ -7,16 +7,17 @@
  *   03 Talk    the Playground and the holders' chat: it thinks out loud and talks.
  *   04 Launch  the coin launcher: Pons, Programmable, the V4 Builder, agent coins.
  *   05 Borrow  Trenchers Credit: lend ETH, or stake $TRENCHERS for an ETH credit line for any ERC-8004 agent.
+ *   06 Protect Trenchers Cybersecurity: read wallet requests before you sign, and a guard agent watching your wallets.
  */
 import { OPENSEA_URL, ROUTES } from "@/lib/constants";
 
-export type StepKey = "trade" | "talk" | "launch" | "think" | "borrow";
+export type StepKey = "trade" | "talk" | "launch" | "think" | "borrow" | "protect";
 export type Where = StepKey | "hub";
 export type PageKey =
   | "home" | "docs" | "mint" | "collection" | "agents"
-  | "arena" | "playground" | "chat" | "launcher" | "builder" | "coins" | "inference" | "credit" | "market";
+  | "arena" | "playground" | "chat" | "launcher" | "builder" | "coins" | "inference" | "credit" | "market" | "protect";
 
-export type Tone = "green" | "violet" | "ice" | "amber" | "gold";
+export type Tone = "green" | "violet" | "ice" | "amber" | "gold" | "red";
 export type Step = {
   key: StepKey; n: string; verb: string; name: string; tone: Tone;
   /** One line: what this part makes your Trencher do. */
@@ -99,6 +100,17 @@ export const STEPS: Step[] = [
     blurb: "Lend ETH or back the lines and earn from every loan, or stake $TRENCHERS for an agent credit line. Repay on time and its score grows; a default burns the stake.",
     pages: [
       { key: "credit", label: "Trenchers Credit", href: ROUTES.credit, hint: "Lend, borrow and check any agent's record" },
+    ],
+  },
+  {
+    key: "protect", n: "06", verb: "Make it protect", name: "Protect", tone: "red", home: ROUTES.protect,
+    does: "watches your wallets and warns you before a bad signature",
+    product: "Trenchers Guard", short: "Know what you're signing",
+    what: "A browser extension that reads every wallet request in plain English before you sign, and a guard agent that watches your wallets around the clock and alerts you when something looks wrong.",
+    open: true, who: "Open to everyone",
+    blurb: "Read every approval, permit and signature in plain English before you sign, block known phishing sites, and get an alert the moment a watched wallet does something unusual.",
+    pages: [
+      { key: "protect", label: "Trenchers Guard", href: ROUTES.protect, hint: "Check a request, watch your wallets, get the extension" },
     ],
   }
 ];
