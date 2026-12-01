@@ -91,6 +91,12 @@ export class Recaps {
     this.log(`Recap: week of ${r.week} saved (${r.trades} trades, top #${r.top[0]?.id ?? "none"})`);
   }
   async handle(req: IncomingMessage, res: ServerResponse, path: string): Promise<boolean> {
+    if (path === "/recaps/full") {
+      // Every agent's weekly place, for the public weekly PnL sheet on trenchers.io/pnl.
+      res.setHeader("cache-control", "public, max-age=300");
+      res.end(JSON.stringify({ weeks: this.weeks.map((w) => ({ week: w.week, start: w.start, end: w.end, ranks: w.ranks ?? [] })), nextAt: (weekStart(Date.now() / 1000) + WEEK) * 1000 }));
+      return true;
+    }
     if (path !== "/recaps") return false;
     res.setHeader("cache-control", "public, max-age=300");
     res.end(JSON.stringify({ weeks: this.weeks.map(({ ranks, ...w }) => w), nextAt: (weekStart(Date.now() / 1000) + WEEK) * 1000 }));

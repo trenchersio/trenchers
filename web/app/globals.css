@@ -3165,3 +3165,48 @@ a.ct-wallet:hover { color: var(--tone, var(--green)); }
 .tl-dot { width: 8px; height: 8px; border-radius: 50%; background: #39FF88; box-shadow: 0 0 12px #39FF88; animation: tl-pulse 1.6s ease-in-out infinite; }
 @keyframes tl-pulse { 50% { opacity: 0.35; } }
 @media (max-width: 560px) { .tl-banner .tl-sub { display: none; } }
+
+/* Home hero: the pitch and the proof bar */
+.hh-l2s { font-size: clamp(56px, 7.2vw, 112px); }
+.hh-proof { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid rgba(232,236,233,.1); min-height: 96px; }
+.hh-proof-k { align-self: center; color: var(--quiet); font-size: 13px; }
+.hh-pf { display: grid; row-gap: 4px; padding: 20px 16px 24px 0; text-decoration: none; color: var(--quiet); min-width: 0; }
+.hh-pf-l { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hh-pf b { font: 600 30px/1 var(--sans); letter-spacing: -.03em; color: var(--green); }
+.hh-pf-w { font-size: 13px; color: var(--fog); }
+.hh-pf:hover b { text-shadow: 0 0 24px rgba(57,255,136,.45); }
+.hh-pf:focus-visible { outline: 2px dashed var(--green); outline-offset: -4px; }
+@media (max-width: 900px) {
+  .hh-l2s { font-size: clamp(44px, 13vw, 76px); white-space: normal; }
+  .hh-proof { order: 7; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 22px; }
+  .hh-pf b { font-size: 22px; }
+}
+.mintp-clock { margin: 6px 0 10px; font-size: 12px; color: var(--green); letter-spacing: .04em; }
+.mintp-perks { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 13px; line-height: 1.5; color: var(--quiet); }
+.mintp-perks b { color: var(--fog); font-weight: 600; }
+.teaser-row { text-decoration: none; color: inherit; } .teaser-sub { font-style: normal; font-size: 11px; color: var(--quiet); }
+
+/* Weekly PnL sheet (/pnl) */
+.wp { max-width: 1240px; margin: 0 auto; padding: 36px max(16px, env(safe-area-inset-left, 0px)) 60px; display: grid; gap: 22px; }
+.wp-k { margin: 0; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--green); }
+.wp-head h1 { margin: 10px 0 8px; font-size: clamp(34px, 5vw, 56px); letter-spacing: -.04em; line-height: 1; }
+.wp-lede { margin: 0; max-width: 62em; color: var(--quiet); line-height: 1.55; }
+.wp-top { display: grid; grid-template-columns: auto 1fr auto; gap: 20px; align-items: center; padding: 18px 20px; border: 1px solid rgba(57,255,136,.25); border-radius: 12px; background: rgba(57,255,136,.04); }
+.wp-top img { border-radius: 10px; }
+.wp-top-line { margin: 6px 0 2px; font-size: 26px; letter-spacing: -.02em; }
+.wp-sub, .wp-small { margin: 0; color: var(--quiet); font-size: 13px; }
+.wp-top-act { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+.wp-actions { display: flex; align-items: center; gap: 14px; }
+.wp-scroll { overflow-x: auto; border: 1px solid rgba(232,236,233,.1); border-radius: 10px; }
+.wp-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.wp-table th, .wp-table td { padding: 10px 12px; border-bottom: 1px solid rgba(232,236,233,.07); text-align: left; white-space: nowrap; }
+.wp-table th { font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--quiet); background: rgba(232,236,233,.03); }
+.wp-table .num { text-align: right; }
+.wp-agent { display: flex; align-items: center; gap: 8px; }
+.wp-agent img { border-radius: 6px; }
+.wp-strat { color: var(--quiet); max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 700px) { .wp-top { grid-template-columns: auto 1fr; } .wp-top-act { grid-column: 1 / -1; justify-content: flex-start; } }
+.mint-clock { margin: 0 0 12px; display: inline-flex; align-items: center; gap: 10px; font-size: 12px; color: var(--green); letter-spacing: .04em; }
+.mint-clock .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); display: inline-block; }
+.mint-rebate { margin-top: 14px; padding: 14px 16px; border: 1px dashed rgba(242,201,76,.45); border-radius: 10px; display: grid; gap: 4px; font-size: 13px; line-height: 1.5; color: var(--quiet); }
+.mint-rebate b { color: #F2C94C; font-weight: 600; }

@@ -34,6 +34,12 @@ export const LIST_PRICE_ETH = "0.02";
 export const STARTER_ETH = "0.01";
 /** The starter balance can only be spent by the agent (coin launch, trades) for this long, then becomes withdrawable. */
 export const STARTER_LOCK_DAYS = 180;
+/** The public mint closes at this moment (Tue 8 Dec 2026, 17:00 CET). The site stops offering the mint after it;
+ *  the contract itself is closed by its owner (setMintOpen(false)). */
+export const MINT_CLOSES_AT = Date.UTC(2026, 11, 8, 16, 0, 0);
+/** $TRENCHERS rebate on this week's mint: 10% back in ETH per Trencher for minters whose wallet holds at least
+ *  MIN_TRENCHERS when the mint closes. Paid by the team after the close; the engine's /rebates lists who qualifies. */
+export const MINT_REBATE = { eth: "0.002", pct: 10, minTrenchers: 10_000, from: Date.UTC(2026, 11, 1, 15, 30, 0) };
 
 /** Telegram channel where every mint, awakening and sale is posted live. */
 export const TELEGRAM_FEED = process.env.NEXT_PUBLIC_TELEGRAM_FEED_URL ?? "https://t.me/trenchersmints";
@@ -51,6 +57,7 @@ export const ROUTES = {
   home: PREVIEW ? "site.html" : "/",
   mint: PREVIEW ? "mint.html" : "/mint",
   arena: PREVIEW ? "arena.html" : "/arena",
+  pnl: PREVIEW ? "pnl.html" : "/pnl",
   collection: PREVIEW ? "collection.html" : "/collection",
   coins: PREVIEW ? "coins.html" : "/coins",
   agents: PREVIEW ? "agents.html" : "/agents", // NFT / Agent Profile

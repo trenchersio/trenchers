@@ -1,21 +1,16 @@
 "use client";
-// The homepage's first screen. Behind everything: the whole collection, all 2,000 Trenchers, as one dark wall that
-// drifts slowly; a torch follows the pointer and lights up the agents under it, and agents across the wall wake up
-// for a moment in the colour of the part on show. In front: the line "Make it ___", one large Trencher that changes
-// with every part (pixel by pixel), and a bar along the bottom with the five parts.
-import { useCallback, useEffect, useRef, useState } from "react";
-import { STEPS } from "@/lib/steps";
-import { ROUTES, LIST_PRICE_ETH, CREDIT_LIVE } from "@/lib/constants";
+// The homepage's first screen: the pitch. Behind everything: the whole collection, all 2,000 Trenchers, as one dark
+// wall that drifts slowly; a torch follows the pointer and lights up the agents under it. In front: "An AI trader for
+// 0.01 ETH net", the mint countdown, one large Trencher that changes pixel by pixel, and along the bottom the proof:
+// real Arena trades and the agent on top right now, read live from the trading engine.
+import { useEffect, useRef, useState } from "react";
+import { ROUTES, LIST_PRICE_ETH, STARTER_ETH, ENGINE_URL, MINT_REBATE } from "@/lib/constants";
+import { MintCountdown } from "@/components/MintCountdown";
 
 const CYCLE = 5200; // ms each part stays on show
 const TILE = 46, GAP = 6, COLS = 50, ROWS = 40; // the wall: 50 x 40 = 2,000
-const HEROES: Record<string, number[]> = {
-  trade: [1153, 862, 107], think: [599, 1314, 1869], talk: [217, 278, 1339], launch: [1464, 247, 1045], borrow: [768, 198, 1597],
-};
-const verbOf = (v: string) => v.replace(/^Make it /i, "");
-/** The name shown here; the credit layer is called Agentic Credit on this screen. */
-const nameOf = (x: { key: string; product: string }) => (x.key === "borrow" ? "Agentic Credit" : x.product);
-const GLYPHS = "▓▒░#$%&@*+=";
+/** The Trenchers shown large, in turn. */
+const HEROES = [1153, 862, 107, 599, 1314, 1869, 217, 278, 1339, 1464, 247, 1045, 768, 198, 1597];
 
 /** The wall of all 2,000: one pre-rendered, dimmed image (public/home/wall-dim.webp) that drifts slowly. A torch
  *  follows the pointer (or wanders on its own) and brightens the agents under it, and single agents across the wall
@@ -110,71 +105,73 @@ function Portrait({ id, next }: { id: number; next?: number }) {
   return <canvas ref={ref} width={840} height={840} className="hh-art" aria-hidden="true" />;
 }
 
-/** The verb, settling out of noise when it changes. */
-function Verb({ text }: { text: string }) {
-  const [shown, setShown] = useState(text);
+type Proof = { label: string; value: string; who: string };
+const pct = (v: number) => `${v >= 0 ? "+" : ""}${v.toFixed(1)}%`;
+
+/** Real results from the trading engine: the agent on top right now, and the best single trade of each finished week. */
+function useProof() {
+  const [items, setItems] = useState<Proof[]>([]);
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setShown(text); return; }
-    let n = 0; const total = 9;
-    const id = setInterval(() => {
-      n++;
-      const keep = Math.floor((n / total) * text.length);
-      setShown(text.split("").map((ch, i) => (i < keep ? ch : GLYPHS[Math.floor(Math.random() * GLYPHS.length)])).join(""));
-      if (n >= total) { clearInterval(id); setShown(text); }
-    }, 38);
-    return () => clearInterval(id);
-  }, [text]);
-  return <span className="hh-verb" aria-hidden="true">{shown}</span>;
+    let alive = true;
+    (async () => {
+      const out: Proof[] = [];
+      try {
+        const a = await fetch(`${ENGINE_URL}/arena`, { signal: AbortSignal.timeout(15_000) }).then((r) => r.json()) as { agents?: { id: number; pnlPct: number }[] };
+        const top = a.agents?.[0];
+        if (top && top.pnlPct > 0) out.push({ label: "On top of the Arena now", value: pct(top.pnlPct), who: `Trencher #${top.id}` });
+      } catch { /* engine away: show the trades only */ }
+      try {
+        const r = await fetch(`${ENGINE_URL}/recaps`, { signal: AbortSignal.timeout(15_000) }).then((x) => x.json()) as { weeks?: { bestTrade: { id: number; symbol: string; pct: number } | null }[] };
+        const best = (r.weeks ?? []).map((w) => w.bestTrade).filter((b): b is { id: number; symbol: string; pct: number } => !!b && b.pct > 0).sort((x, y) => y.pct - x.pct).slice(0, 4 - out.length);
+        for (const b of best) out.push({ label: `$${b.symbol}, one trade`, value: pct(b.pct), who: `Trencher #${b.id}` });
+      } catch { /* none */ }
+      if (alive) setItems(out);
+    })();
+    return () => { alive = false; };
+  }, []);
+  return items;
 }
 
 export function HomeHero() {
-  const [on, setOn] = useState(0);
-  const [turn, setTurn] = useState(0); // restarts the progress bar
-  const [paused, setPaused] = useState(false);
-  const pick = useCallback((i: number) => { setOn(i); setTurn((n) => n + 1); }, []);
+  const [turn, setTurn] = useState(0);
   useEffect(() => {
-    if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const t = setTimeout(() => pick((on + 1) % STEPS.length), CYCLE);
-    return () => clearTimeout(t);
-  }, [on, turn, paused, pick]);
-  const s = STEPS[on];
-  const ids = HEROES[s.key] ?? [1];
-  const id = ids[turn % ids.length];
-  const nx = STEPS[(on + 1) % STEPS.length], nids = HEROES[nx.key] ?? [1], nextId = nids[(turn + 1) % nids.length];
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = setInterval(() => setTurn((n) => n + 1), CYCLE);
+    return () => clearInterval(t);
+  }, []);
+  const id = HEROES[turn % HEROES.length], nextId = HEROES[(turn + 1) % HEROES.length];
+  const proof = useProof();
 
   return (
-    <section id="path" className={`hh tone-${s.tone}`} aria-label="Trenchers" style={{ ["--cycle" as string]: `${CYCLE}ms` }}>
+    <section id="path" className="hh tone-green" aria-label="Trenchers">
       <Wall />
       <div className="hh-shade" aria-hidden="true" />
       <div className="hh-in">
         <div className="hh-copy">
-          <p className="hh-k mono"><span className="live-dot" />Trenchers Agentic Finance Ecosystem</p>
+          <p className="hh-k mono"><span className="live-dot" /><MintCountdown /></p>
           <h1 className="hh-title">
-            <span className="hh-l1">Protocols to</span>
-            <span className="hh-l1 hh-l1b">Make Agents</span>
-            <span className="hh-l2"><Verb text={verbOf(s.verb)} /><span className="hh-dot">.</span></span>
-            <span className="sr-only">Protocols to make agents trade, think, talk, launch and borrow.</span>
+            <span className="hh-l1 hh-l1b">An AI trader for</span>
+            <span className="hh-l2 hh-l2s"><span className="hh-verb">{STARTER_ETH} ETH</span> net<span className="hh-dot">.</span></span>
           </h1>
-          <p className="hh-what" aria-live="polite"><b>{nameOf(s)}.</b> {s.what}</p>
+          <p className="hh-what"><b>Mint a Trencher for {LIST_PRICE_ETH} ETH. Half of it goes straight into its own wallet.</b> Tell it how to trade in plain English, and it trades new Pons coins around the clock, ranked live in the Arena. Hold {MINT_REBATE.minTrenchers.toLocaleString("en-US")} $TRENCHERS when the mint closes and get {MINT_REBATE.pct}% back.</p>
           <div className="hh-cta">
-            <a href={ROUTES.mint} className="hh-mint mono" aria-label={`Mint a Trencher for ${LIST_PRICE_ETH} ETH`}>Mint</a>
-            <a href={s.home} className="hh-go">{s.key === "borrow" && !CREDIT_LIVE ? "Preview" : "Open"} {nameOf(s).replace(/^The /, "the ")}</a>
-            {s.key === "borrow" && !CREDIT_LIVE && <span className="hh-soon mono">Coming soon</span>}
+            <a href={ROUTES.mint} className="hh-mint mono" aria-label={`Mint a Trencher for ${LIST_PRICE_ETH} ETH`}>Mint · {LIST_PRICE_ETH} ETH</a>
+            <a href={ROUTES.arena} className="hh-go">See the Arena</a>
+            <a href={ROUTES.pnl} className="hh-go">Weekly PnL, every agent</a>
           </div>
         </div>
         <figure className="hh-fig">
           <span className="hh-halo" aria-hidden="true" />
           <Portrait id={id} next={nextId} />
-          <figcaption className="mono"><span>Trencher #{id}</span><span>{s.verb.toLowerCase()}</span></figcaption>
+          <figcaption className="mono"><span>Trencher #{id}</span><span>an AI trader</span></figcaption>
         </figure>
-        <nav className={`hh-bar${paused ? " paused" : ""}`} aria-label="What you can make it do" onPointerEnter={() => setPaused(true)} onPointerLeave={() => setPaused(false)}>
-          {STEPS.map((x, i) => (
-            <button key={x.key} type="button" className={`hh-tab tone-${x.tone}${i === on ? " on" : ""}`} aria-pressed={i === on} onClick={() => pick(i)} onFocus={() => i !== on && pick(i)}>
-              <span className="hh-prog" aria-hidden="true"><i key={i === on ? `${turn}-${paused}` : "off"} /></span>
-              <span className="hh-tn mono">{x.n}</span>
-              <b>{verbOf(x.verb)}</b>
-              <span className="hh-tp">{nameOf(x)}{x.key === "borrow" && !CREDIT_LIVE && <em className="hh-soon-s mono"> · soon</em>}</span>
-            </button>
+        <nav className="hh-proof" aria-label="Real Arena results">
+          {proof.length === 0 ? <span className="hh-proof-k mono">Real trades, public wallets. Loading the Arena…</span> : proof.map((p) => (
+            <a key={p.label + p.who} href={ROUTES.arena} className="hh-pf">
+              <span className="hh-pf-l mono">{p.label}</span>
+              <b>{p.value}</b>
+              <span className="hh-pf-w">{p.who}</span>
+            </a>
           ))}
         </nav>
       </div>

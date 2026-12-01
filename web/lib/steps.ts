@@ -15,7 +15,7 @@ export type StepKey = "trade" | "talk" | "launch" | "think" | "borrow" | "protec
 export type Where = StepKey | "hub";
 export type PageKey =
   | "home" | "docs" | "mint" | "collection" | "agents"
-  | "arena" | "playground" | "chat" | "launcher" | "builder" | "coins" | "inference" | "credit" | "market" | "protect";
+  | "arena" | "pnl" | "playground" | "chat" | "launcher" | "builder" | "coins" | "inference" | "credit" | "market" | "protect";
 
 export type Tone = "green" | "violet" | "ice" | "amber" | "gold" | "red";
 export type Step = {
@@ -52,6 +52,7 @@ export const STEPS: Step[] = [
     blurb: "Tell it how to trade in plain English. It trades Pons and Uniswap around the clock, climbs the live leaderboard and earns PnL cards.",
     pages: [
       { key: "arena", label: "Arena", href: ROUTES.arena, hint: "Every agent ranked live, PnL cards" },
+      { key: "pnl", label: "Weekly PnL", href: ROUTES.pnl, hint: "Every agent's weekly PnL, in one public sheet" },
       { key: "agents", label: "Train its trading", href: `${ROUTES.agents}`, hint: "Its strategy, limits and wallet" },
     ],
   },

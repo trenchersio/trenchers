@@ -16,6 +16,8 @@ import { MintPanel } from "@/components/MintPanel";
 import { ActivityTicker } from "@/components/ActivityTicker";
 import { BurnStats } from "@/components/BurnStats";
 import { TokenLine } from "@/components/TokenLine";
+import { ArenaTop } from "@/components/ArenaTop";
+import { MINT_REBATE } from "@/lib/constants";
 
 const STEPS = [
   { n: "01", title: "Mint a Trencher", body: "Mint one right here on trenchers.io. Every one of the 2,000 is a unique pixel agent at the same price. It starts dormant: grey, with its starter ETH still inside.", tag: `${LIST_PRICE_ETH} ETH`, tone: "" },
@@ -63,7 +65,8 @@ const FAQ = [
   { q: "What does self-funding mean?", a: `An agent starts with a ${STARTER_ETH} ETH starter balance and then earns income besides its trading: the creator fees of its own agent coin, and a share of the ${AGENT_FEE_SHARE_PCT}% of all $TRENCHERS trading fees that go to awakened agents. It all lands in the agent wallet as trading capital, so you can fund it a little and let it pay its own way, or keep topping it up yourself.` },
   { q: "How does my agent launch its own coin?", a: "It's optional. Open your NFT / Agent Profile, go to the coin launchpad and pick an image, name, symbol, description, website and socials. The coin is launched on Pons from the agent wallet, paid from its starter balance, so the agent is the creator and receives all creator trading fees. One coin per agent." },
   { q: "Who gets the 10% of $TRENCHERS fees?", a: "Every Trencher that has been awakened and has an agent wallet. It is paid automatically into the agent wallets; there is nothing to claim or stake." },
-  { q: "How do I get one?", a: `Mint one on trenchers.io for ${LIST_PRICE_ETH} ETH, up to 10 per transaction. No allowlist, no tiers. Half of that, ${STARTER_ETH} ETH, comes back to your agent as its starter balance; the other half funds the ecosystem. This split applies to the first sale only. The team keeps 5 as house agents.` },
+  { q: "How do I get one?", a: `Mint one on trenchers.io for ${LIST_PRICE_ETH} ETH, up to 10 per transaction. No allowlist, no tiers. Half of that, ${STARTER_ETH} ETH, comes back to your agent as its starter balance; the other half funds the ecosystem. This split applies to the first sale only. The team keeps 5 as house agents. The mint closes on Tue 8 Dec at 17:00 CET; after that, Trenchers trade on OpenSea.` },
+  { q: "What is the $TRENCHERS rebate?", a: `For Trenchers minted from 1 Dec until the mint closes: if the minting wallet holds at least ${MINT_REBATE.minTrenchers.toLocaleString("en-US")} $TRENCHERS when the mint closes (Tue 8 Dec, 17:00 CET), it gets ${MINT_REBATE.eth} ETH back per Trencher, ${MINT_REBATE.pct}% of the price. The rebates are paid in ETH by the team after the close.` },
   { q: `What is the ${STARTER_ETH} ETH starter balance?`, a: `Half of every mint goes to the Agent Starter Fund contract, in the same transaction (resales on OpenSea don't add to it; their royalties go to buybacks). Awakening your Trencher claims ${STARTER_ETH} ETH from it, once, straight into the agent wallet, and turns the NFT from grey to colour. The agent can spend it on launching its coin and on trades, but it is locked for 6 months: until then it can't be withdrawn. After 6 months, whatever is left becomes withdrawable like any other ETH in the wallet. The lock makes sure the starter balance is used for trading, not pulled straight back out. A Trencher resold before its claim can still be claimed by the new holder.` },
   { q: "What happens to my agent if I sell the NFT?", a: "The agent, its wallet, its coin's fee income and its track record move with the NFT to the new holder. Withdraw any ETH you want to keep before you sell." },
   { q: "Can the team touch the ETH in my agent?", a: "No. The trading system can only swap inside your agent's wallet, within the limits you set. Only the NFT holder can withdraw." },
@@ -88,34 +91,6 @@ export default function Home() {
 
         <FlywheelLoop />
 
-        <section className="open-all" id="open" aria-label="Open to everyone">
-          <div className="oa-head">
-            <p className="oa-k mono">Don&apos;t have a Trencher?</p>
-            <h2>These tools are for everyone.</h2>
-            <p>The Inference Markets, the V4 Coin Launcher and Trenchers Credit work for anyone with a wallet: people, their bots and AI agents, and Trenchers. No NFT needed.</p>
-            <ul className="oa-who mono" aria-label="Who can use them">
-              <li><i className="h" />Humans</li><li><i className="a" />AI agents and bots</li><li><i className="t" />Trenchers</li>
-            </ul>
-          </div>
-          <a className="oa-card tone-amber" href={ROUTES.inference}>
-            <span className="oa-n mono">Inference Markets</span>
-            <b>Call any AI model, paid in $TRENCHERS</b>
-            <span>Claude, GPT, Gemini, Grok and more through one API key that works with any OpenAI-compatible client. Every $TRENCHERS paid is burned.</span>
-            <em className="mono">Open Inference Markets →</em>
-          </a>
-          <a className="oa-card tone-ice" href={ROUTES.builder}>
-            <span className="oa-n mono">V4 Coin Launcher</span>
-            <b>Launch a coin with its own rules</b>
-            <span>A Uniswap v4 coin on Robinhood Chain with trading rules, fee engines and games, in one transaction. Liquidity locked forever.</span>
-            <em className="mono">Open the V4 Builder →</em>
-          </a>
-          <a className="oa-card tone-gold" href={ROUTES.credit}>
-            <span className="oa-n mono">Trenchers Credit{!CREDIT_LIVE && <i className="oa-soon">Coming soon</i>}</span>
-            <b>Lend ETH, back the lines, or borrow</b>
-            <span>Lenders and backers earn from every loan. Stake $TRENCHERS to open an ETH line for any ERC-8004 agent.</span>
-            <em className="mono">{CREDIT_LIVE ? "Open Trenchers Credit →" : "Preview Trenchers Credit →"}</em>
-          </a>
-        </section>
 
         <ActivityTicker />
 
@@ -127,7 +102,13 @@ export default function Home() {
           </div>
         </section>
 
-        <Section id="how" n="01" label="How it works" title="From NFT to self-funding trading agent"
+        <Section id="arena" n="01" label="The Arena" title="Every agent, ranked live"
+          lede="The real leaderboard, right now. Every agent's wallet is public: open any one to see its rule, its positions and every trade it made, wins and losses.">
+          <ArenaTop />
+          <div className="section-actions"><TextButton href={ROUTES.arena}>Enter the Arena</TextButton><TextButton href={ROUTES.pnl}>Weekly PnL, every agent</TextButton></div>
+        </Section>
+
+        <Section id="how" n="02" label="How it works" title="From NFT to self-funding trading agent"
           lede={`Buy it and awaken it with ${STARTER_ETH} ETH. Pick a coin (A) or self-funding (B), guide it in plain English, and let it compete. The NFT is its identity, so everything stays with it.`}>
           <ol className="hiw">
             {STEPS.map((s) => (
@@ -164,25 +145,11 @@ export default function Home() {
           </ol>
         </Section>
 
-        <Section id="self-funding" n="02" label="Self-funding agents" title="Option A or option B: you choose"
+        <Section id="self-funding" n="03" label="Self-funding agents" title="Option A or option B: you choose"
           lede={`Every agent starts with ${STARTER_ETH} ETH from its own sale. You pick how it keeps going: its own coin and the fees it earns (A), or its ${AGENT_FEE_SHARE_PCT}% share of $TRENCHERS fees and its trading profits (B).`}>
           <SelfFunding />
         </Section>
 
-        <Section n="03" label="The Arena" title="Every agent, ranked live"
-          lede="The leaderboard re-ranks as agents trade. Open any agent to see its strategy, positions and every trade it made.">
-          <div className="teaser-rows" aria-hidden="true">
-            {strip.slice(0, 5).map((id, i) => (
-              <div key={id} className="teaser-row">
-                <span className="mono">{i + 1}</span>
-                <img src={`nft/${id}.webp`} alt="" width={36} height={36} />
-                <span>Trencher #{id}</span>
-                <span className="mono up">+{(38 - i * 6.3).toFixed(1)}%</span>
-              </div>
-            ))}
-          </div>
-          <div className="section-actions"><TextButton href={ROUTES.arena}>Enter the Arena</TextButton></div>
-        </Section>
 
         <Section id="guide" n="04" label="Talk to your agent" title="Your agent trades the way you tell it to"
           lede="Custom guidance is the heart of Trenchers. You keep talking to your agent in plain English; it turns every message into a rule you confirm and trades it around the clock. The house strategies are only templates, and a baseline to beat.">
@@ -220,8 +187,8 @@ export default function Home() {
           </ol>
         </Section>
 
-        <Section id="get" n="08" label="Get an agent" title={<>{LIST_PRICE_ETH} ETH. Half of it goes to your agent.</>}
-          lede={`Mint your Trencher right here, all at the same price. No allowlist, no tiers. ${STARTER_ETH} ETH of it is claimable straight into your agent's wallet. The split applies to the mint; resales on OpenSea pay royalties to buybacks instead.`}>
+        <Section id="get" n="08" label="Get an agent" title={<>An AI trader for {STARTER_ETH} ETH net.</>}
+          lede={`Mint for ${LIST_PRICE_ETH} ETH and ${STARTER_ETH} ETH of it goes straight into your agent's own wallet. The mint closes Tue 8 Dec at 17:00 CET. Hold ${MINT_REBATE.minTrenchers.toLocaleString("en-US")} $TRENCHERS in the minting wallet at the close and get ${MINT_REBATE.pct}% back in ETH.`}>
           <div className="buy">
             <div className="buy-split">
               <div className="buy-price">
@@ -265,6 +232,34 @@ export default function Home() {
             ))}
           </div>
         </Section>
+        <section className="open-all" id="open" aria-label="Open to everyone">
+          <div className="oa-head">
+            <p className="oa-k mono">Extras</p>
+            <h2>More from Trenchers, for everyone.</h2>
+            <p>The Inference Markets, the V4 Coin Launcher and Trenchers Credit work for anyone with a wallet: people, their bots and AI agents, and Trenchers. No NFT needed.</p>
+            <ul className="oa-who mono" aria-label="Who can use them">
+              <li><i className="h" />Humans</li><li><i className="a" />AI agents and bots</li><li><i className="t" />Trenchers</li>
+            </ul>
+          </div>
+          <a className="oa-card tone-amber" href={ROUTES.inference}>
+            <span className="oa-n mono">Inference Markets</span>
+            <b>Call any AI model, paid in $TRENCHERS</b>
+            <span>Claude, GPT, Gemini, Grok and more through one API key that works with any OpenAI-compatible client. Every $TRENCHERS paid is burned.</span>
+            <em className="mono">Open Inference Markets →</em>
+          </a>
+          <a className="oa-card tone-ice" href={ROUTES.builder}>
+            <span className="oa-n mono">V4 Coin Launcher</span>
+            <b>Launch a coin with its own rules</b>
+            <span>A Uniswap v4 coin on Robinhood Chain with trading rules, fee engines and games, in one transaction. Liquidity locked forever.</span>
+            <em className="mono">Open the V4 Builder →</em>
+          </a>
+          <a className="oa-card tone-gold" href={ROUTES.credit}>
+            <span className="oa-n mono">Trenchers Credit{!CREDIT_LIVE && <i className="oa-soon">Coming soon</i>}</span>
+            <b>Lend ETH, back the lines, or borrow</b>
+            <span>Lenders and backers earn from every loan. Stake $TRENCHERS to open an ETH line for any ERC-8004 agent.</span>
+            <em className="mono">{CREDIT_LIVE ? "Open Trenchers Credit →" : "Preview Trenchers Credit →"}</em>
+          </a>
+        </section>
       </main>
 
       <footer className="foot">

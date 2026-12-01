@@ -4,7 +4,6 @@ import { MobileMenu } from "./MobileMenu";
 import { NavDropdown, type NavItem } from "./NavDropdown";
 import { CopyCA } from "@/components/CopyCA";
 import { WakeBanner } from "@/components/WakeBanner";
-import { TrenchiesLiveBanner } from "@/components/TrenchiesLiveBanner";
 import { SectionSwitch } from "@/components/SectionSwitch";
 import { FlywheelBand } from "@/components/FlywheelBand";
 import { CHAT_OPEN, GITHUB_URL, ROUTES, SOCIALS, TELEGRAM_FEED } from "@/lib/constants";
@@ -43,7 +42,6 @@ export function SiteHeader({ page, wide = false }: { page: Page; wide?: boolean 
   ];
   return (
     <>
-      <TrenchiesLiveBanner />
       <SectionSwitch on={where} wide={wide} mintOn={page === "mint"} />
       <header className={`bar${wide ? " bar-wide" : ""}`}>
         <a href={page === "home" ? "#top" : ROUTES.home} aria-label="Trenchers home" className="inf-brand">
@@ -56,6 +54,8 @@ export function SiteHeader({ page, wide = false }: { page: Page; wide?: boolean 
               aria-current={page === p.key ? "page" : undefined}>{p.label}</a>
           )) : (
             <>
+              <a href={ROUTES.arena} title="Every agent, ranked live" className="tbtn">Arena</a>
+              <a href={ROUTES.pnl} title="Every agent's weekly PnL" className="tbtn">Weekly PnL</a>
               <NavDropdown label="Collection" items={collection} active={page === "collection" || page === "market"} />
               <a href={ROUTES.agents} title="Your Trencher's control room" className={`tbtn${page === "agents" ? " tbtn-on" : ""}`}
                 aria-current={page === "agents" ? "page" : undefined}>My Trencher</a>

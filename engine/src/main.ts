@@ -20,6 +20,7 @@ import { XPoints } from "./xpoints";
 import { BtcFeed } from "./btc";
 import { PrizePot } from "./prizes";
 import { Giveaway } from "./giveaway";
+import { Rebates } from "./rebates";
 import { Guard } from "./guard";
 import { createHash } from "node:crypto";
 
@@ -118,6 +119,9 @@ every(300_000, () => inference.updateBook()); // the P2P book: every 5 minutes
 const builder = new BuilderIndex();
 every(6 * 3_600_000, () => builder.update()); // the V4 Builder coin list: 4 times a day
 const recaps = new Recaps(log);
+// The $TRENCHERS mint rebate list (GET /rebates): mints from the engine's own sync, balances only for minters.
+const rebates = engine ? new Rebates(engine.pub as never, ENV.TRENCHERS_TOKEN, log) : null;
+if (engine && rebates) engine.onMint = (m) => rebates.onMint(m);
 if (engine) engine.honors = recaps.honors();
 // Monday's report to every holder who linked Telegram or turned on phone notifications.
 recaps.onSaved = (week, prev) => {
@@ -210,6 +214,7 @@ const server = createServer(async (req, res) => {
     if (await inference.handle(req, res, path)) return;
     if (await builder.handle(req, res, path)) return;
     if (await recaps.handle(req, res, path)) return;
+    if (rebates && await rebates.handle(req, res, path)) return;
     if (backtest && await backtest.handle(req, res, path)) return;
     if (trenchies && await trenchies.handle(req, res, path)) return;
     if (await market.handle(req, res, path)) return;

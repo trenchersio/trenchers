@@ -3,7 +3,8 @@ import { useEffect, useMemo, useState } from "react";
 import { createWalletClient, custom, encodeFunctionData, formatEther, parseAbi, parseEther, parseEventLogs, zeroAddress, type Address } from "viem";
 import { ArtCanvas } from "@/components/collection/ArtCanvas";
 import { DEPLOYMENT, reader, txParams } from "@/lib/chain";
-import { EXPLORER, LIST_PRICE_ETH, NFT_ADDRESS, OPENSEA_URL, ROUTES, STARTER_ETH, chain } from "@/lib/constants";
+import { EXPLORER, LIST_PRICE_ETH, MINT_REBATE, NFT_ADDRESS, OPENSEA_URL, ROUTES, STARTER_ETH, chain } from "@/lib/constants";
+import { MintCountdown, useMintClosed } from "@/components/MintCountdown";
 import { connectedProvider, short, useWallet } from "@/lib/wallet";
 
 /**
@@ -71,7 +72,8 @@ export function MintPage() {
   const ids = useMemo(() => Array.from({ length: Math.min(qty, left) }, (_, i) => next + i), [qty, next, left]);
   const busy = state?.phase === "sign" || state?.phase === "chain";
   const soldOut = supply !== null && supply >= MAX;
-  const closed = open === false;
+  const ended = useMintClosed();
+  const closed = open === false || ended;
   const minted = state?.phase === "done" ? state.ids ?? [] : [];
   const hero = minted[0] ?? next;
 
@@ -99,7 +101,7 @@ export function MintPage() {
     }
   };
 
-  const label = !LIVE || closed ? "Mint opens soon"
+  const label = ended ? "Mint closed" : !LIVE || closed ? "Mint opens soon"
     : soldOut ? "Minted out"
     : !w.address ? "Connect wallet to mint"
     : state?.phase === "sign" ? "Confirm in your wallet…"
@@ -138,8 +140,9 @@ export function MintPage() {
       </section>
 
       <section className="mint-panel" aria-label="Mint">
-        <h1 className="mint-title">Mint a Trencher</h1>
-        <p className="mint-lede">An AI trading agent with its own wallet. You set the strategy; it trades new Pons launches around the clock.</p>
+        <p className="mint-clock mono"><span className="live-dot" /><MintCountdown /></p>
+        <h1 className="mint-title">An AI trader for {STARTER_ETH} ETH net</h1>
+        <p className="mint-lede">Mint for {LIST_PRICE_ETH} ETH, and half of it goes straight into its own wallet. You set the strategy in plain English; it trades new Pons launches around the clock, ranked live in the <a href={ROUTES.arena}>Arena</a>.</p>
 
         <div className="mint-supply">
           <div className="mint-supply-row">
@@ -188,6 +191,11 @@ export function MintPage() {
         )}
         {state?.phase === "error" && <p className="mint-msg mint-err">{state.note}</p>}
 
+
+        <div className="mint-rebate">
+          <b>{MINT_REBATE.pct}% back with $TRENCHERS</b>
+          <span>Hold at least {MINT_REBATE.minTrenchers.toLocaleString("en-US")} $TRENCHERS in the minting wallet when the mint closes (Tue 8 Dec, 17:00 CET) and get {MINT_REBATE.eth} ETH back per Trencher minted this week. Paid in ETH after the close.</span>
+        </div>
 
         <a className="mint-alt" href={OPENSEA_URL || "https://opensea.io"} target="_blank" rel="noreferrer">
           <span><b>Want one that&apos;s already trading?</b><small>Buy a Trencher with its wallet and track record on OpenSea.</small></span>

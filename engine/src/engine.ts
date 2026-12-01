@@ -74,6 +74,8 @@ export class Engine {
   history = new Map<Address, { t: number; v: number }[]>();
   lastSnapshot = 0;
   telegram: TelegramFeed | null = null;
+  /** Told about every mint (history and live), with the minting wallet: the $TRENCHERS mint rebate. */
+  onMint: ((m: { tx: string; to: string; ids: number[]; time: number }) => void) | null = null;
   /** Private alerts to holders about their own agents' trades (same bot). */
   alerts: Alerts | null = null;
   /** Phone notifications for holders (needs the VAPID keys; otherwise off). */
@@ -335,11 +337,15 @@ export class Engine {
       // While catching up after a restart, mints and sales made since this process started are still posted
       // (the previous process stopped when this one came up, so it never saw them).
       // Mints for the site's ticker (grouped per transaction).
-      const mintsByTx = new Map<string, { ids: number[]; block: bigint }>();
+      const mintsByTx = new Map<string, { ids: number[]; block: bigint; to: string }>();
       for (const l of nftMoves) if (l.args.from === "0x0000000000000000000000000000000000000000" && l.transactionHash) {
-        const m = mintsByTx.get(l.transactionHash) ?? { ids: [], block: l.blockNumber! }; m.ids.push(Number(l.args.tokenId)); mintsByTx.set(l.transactionHash, m);
+        const m = mintsByTx.get(l.transactionHash) ?? { ids: [], block: l.blockNumber!, to: String(l.args.to ?? "") }; m.ids.push(Number(l.args.tokenId)); mintsByTx.set(l.transactionHash, m);
       }
-      for (const [tx, m] of mintsByTx) this.noteActivity({ kind: "mint", id: m.ids[0], count: m.ids.length, time: await this.blockTime(m.block), tx });
+      for (const [tx, m] of mintsByTx) {
+        const time = await this.blockTime(m.block);
+        this.noteActivity({ kind: "mint", id: m.ids[0], count: m.ids.length, time, tx });
+        try { this.onMint?.({ tx, to: m.to, ids: m.ids, time }); } catch { /* the rebate list must not stop the sync */ }
+      }
       const moves = !this.telegram ? [] : live ? nftMoves : nftMoves.filter((l) => l.blockNumber! >= this.catchUpFrom);
       if (moves.length && this.telegram) {
         this.log(`NFT: ${moves.length} transfer${moves.length > 1 ? "s" : ""} seen (${moves.map((m) => `#${Number(m.args.tokenId)}`).join(", ")}), posting to Telegram`);
