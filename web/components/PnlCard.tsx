@@ -46,7 +46,7 @@ function PnlCardModal({ data, prefix, onClose }: { data: PnlCardData; prefix: st
   const t = data.trade;
   const share = `https://x.com/intent/post?text=${encodeURIComponent(t
     ? `Trencher #${data.id} sold $${t.sym} at ${t.pct >= 0 ? "+" : ""}${t.pct.toFixed(1)}% ${t.pct >= 0 ? "🟩" : "🟥"}\nAn AI agent trading on its holder's own rules.\nhttps://www.trenchers.io/agent/${data.id}/t/${t.tx}`
-    : `Trencher #${data.id}: ${data.returnPct >= 0 ? "+" : ""}${data.returnPct.toFixed(1)}% ${data.period ? data.period.toLowerCase() : ""} 🟩\nOne NFT Agent. Endless Possibilities.\nhttps://www.trenchers.io/agent/${data.id}`)}`;
+    : `Trencher #${data.id}: ${data.returnPct >= 0 ? "+" : ""}${data.returnPct.toFixed(1)}% ${data.period ? data.period.toLowerCase() : ""}\nAn AI trader for 0.01 ETH net.\nhttps://www.trenchers.io/agent/${data.id}`)}`;
 
   // Rendered at the end of <body>, so nothing on the page (leaderboard rows, sticky headers) can sit on top of it.
   return createPortal(

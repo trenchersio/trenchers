@@ -4,7 +4,7 @@ import { SITE } from "@/lib/testnet/meta";
 export async function GET() {
   return Response.json({
     name: "Trenchers",
-    description: "One NFT Agent. Endless Possibilities. 2,000 AI agents on Robinhood Chain: every Trencher is an NFT with its own agent wallet, and it can trade, think, talk and launch its own coin. Mint on trenchers.io.",
+    description: "An AI trader for 0.01 ETH net. 2,000 AI trading agents on Robinhood Chain: every Trencher is an NFT with its own agent wallet. Mint for 0.02 ETH on trenchers.io and 0.01 ETH goes into its wallet.",
     image: `${SITE}/brand/avatar.png`,
     banner_image: `${SITE}/brand/banner.png`,
     external_link: SITE,
